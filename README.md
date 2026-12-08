@@ -1,5 +1,7 @@
 # Astra OBD (web)
 
+> Novo: **[Meu Mecânico](meu-mecanico/)**, app completo para gerenciar o carro (manutenção, consumo, gastos, documentos e este diagnóstico OBD integrado), pronto para a Vercel.
+
 App web para ELM327 **BLE 4.0**: painel ao vivo, leitura/apagamento de códigos de erro (modos 03/07/04) e recomendações em português.
 
 ## Como usar no iPhone
