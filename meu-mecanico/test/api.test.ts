@@ -5,11 +5,9 @@ const store = new Map<string, unknown>();
 const sent: { sub: unknown; payload: string }[] = [];
 
 vi.mock('web-push', () => ({
-  default: {
-    generateVAPIDKeys: () => ({ publicKey: 'PUB', privateKey: 'PRIV' }),
-    setVapidDetails: () => {},
-    sendNotification: async (sub: unknown, payload: string) => { sent.push({ sub, payload }); return {}; },
-  },
+  generateVAPIDKeys: () => ({ publicKey: 'PUB', privateKey: 'PRIV' }),
+  setVapidDetails: () => {},
+  sendNotification: async (sub: unknown, payload: string) => { sent.push({ sub, payload }); return {}; },
 }));
 
 function redisExec(cmd: (string | number)[]) {

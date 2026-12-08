@@ -1,6 +1,6 @@
 // Utilidades do servidor de notificações (funções da Vercel).
 // Arquivos começados com "_" não viram rotas.
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 
 const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
