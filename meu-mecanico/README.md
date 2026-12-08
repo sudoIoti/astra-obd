@@ -12,6 +12,17 @@ App (PWA) para cuidar do carro: plano de manutenção com aviso por km e por tem
 3. Em **Root Directory**, escolha `meu-mecanico`. O resto a Vercel detecta (Vite, `npm run build`, pasta `dist`).
 4. *Deploy*. Cada push na `main` publica de novo.
 
+## Notificações e abastecimento automático (opcional)
+O servidor fica nas funções da Vercel (`api/`) e guarda só o mínimo (assinatura do push e a lista de avisos com data e título) num Redis Upstash grátis.
+
+1. No projeto da Vercel: **Storage → Create Database → Upstash for Redis** (plano grátis) → **Connect** ao projeto.
+2. **Deployments → Redeploy** para pegar as variáveis.
+3. No iPhone, com o app instalado na Tela de Início: Mais → Notificações e automação → **Ativar notificações**.
+
+O cron (`vercel.json`) roda uma vez por dia, perto das 8h de Brasília, e manda os avisos do dia; aos domingos pede o km. As chaves VAPID são geradas sozinhas no primeiro uso (ou defina `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`). Opcional: `CRON_SECRET`.
+
+Abastecimento automático: na mesma tela há o endereço e o passo a passo do Atalho (automação **Transação/Carteira** do app Atalhos, que dispara em pagamentos com Apple Pay e chama `POST /api/inbox`).
+
 ## Desenvolvimento
 ```bash
 npm install

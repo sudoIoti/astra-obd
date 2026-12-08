@@ -4,7 +4,11 @@ import { useApp, useData } from '../state';
 import { Section, Card, Plate, ProgressRing, StatusPill, cx } from '../ui/kit';
 import { CarArt } from '../ui/CarArt';
 import { Icon } from '../ui/Icon';
-import { currentKm, alerts, allPlanStatus, fuelStats, allSpending, monthKey, today, kmPerDay, describeDue } from '../logic';
+import { currentKm, alerts, allPlanStatus, fuelStats, allSpending, monthKey, today, kmPerDay, describeDue, daysSinceKm } from '../logic';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { getSetting } from '../db';
+import { dropPending, type PendingFuel } from '../push';
+import { parseNum } from '../format';
 import { int, money, money0, dec, dateShort } from '../format';
 import { OdometerForm, FuelForm, ServiceForm, ExpenseForm, DocForm } from '../forms/forms';
 import { db } from '../db';
@@ -64,6 +68,17 @@ export function Home() {
         <QuickBtn icon={<Receipt size={24} />} color="#2ec4b6" label="Gasto" onClick={() => openSheet(() => <ExpenseForm />)} />
         <QuickBtn icon={<Bluetooth size={24} />} color="#8b6cff" label="Diagnóstico" onClick={() => push('obd')} />
       </div>
+
+      <PendingCards />
+      {daysSinceKm(data) >= 7 && (
+        <div style={{ padding: '0 16px', marginTop: 22 }}>
+          <button className="pending" onClick={() => openSheet(() => <OdometerForm />)}>
+            <span className="pending__icon"><Gauge size={20} /></span>
+            <span className="pending__text"><strong>Qual a quilometragem hoje?</strong><span>{Number.isFinite(daysSinceKm(data)) ? `Última atualização há ${daysSinceKm(data)} dias` : 'Informe para calcular as trocas'}</span></span>
+            <ChevronRight size={18} style={{ color: 'var(--text-3)' }} />
+          </button>
+        </div>
+      )}
 
       <Section title="Atenção">
         {al.length === 0 ? (
@@ -146,6 +161,26 @@ export function Home() {
         </div>
       </Section>
       <div className="spacer" />
+    </div>
+  );
+}
+
+function PendingCards() {
+  const { openSheet } = useApp();
+  const pending = useLiveQuery(() => getSetting<PendingFuel[]>('pendingFuel', []), []) ?? [];
+  if (!pending.length) return null;
+  return (
+    <div style={{ padding: '0 16px', marginTop: 22 }}>
+      {pending.map((p) => (
+        <div key={p.at} className="pending">
+          <span className="pending__icon"><Fuel size={20} /></span>
+          <button className="pending__text" onClick={() => openSheet(() => <FuelForm prefill={{ total: parseNum(p.valor), station: p.posto, date: p.at.slice(0, 10), pendingAt: p.at }} />)}>
+            <strong>Abastecimento de {p.valor}</strong>
+            <span>{p.posto || 'Apple Pay'} · toque para completar</span>
+          </button>
+          <button className="x" style={{ color: 'var(--text-3)' }} aria-label="Descartar" onClick={() => dropPending(p.at)}><X size={18} /></button>
+        </div>
+      ))}
     </div>
   );
 }

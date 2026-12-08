@@ -434,6 +434,15 @@ img { display: block; max-width: 100%; }
 .install strong { font-size: 15px; }
 .install .x { margin-left: auto; color: var(--text-3); }
 
+.steps { margin: 14px 0 16px; padding-left: 22px; font-size: 14.5px; color: var(--text-2); }
+.steps li { margin-bottom: 8px; padding-left: 2px; }
+.steps b { color: var(--text); }
+.pending { display: flex; gap: 12px; align-items: center; width: 100%; padding: 13px 14px; border-radius: 18px; margin-bottom: 10px;
+  background: linear-gradient(135deg, rgba(255, 138, 61, 0.18), transparent 70%), var(--surface); border: 0.5px solid color-mix(in srgb, var(--accent) 40%, transparent); box-shadow: var(--shadow); }
+.pending__icon { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-grad); color: #fff; flex: none; }
+.pending__text { flex: 1; min-width: 0; }
+.pending__text strong { display: block; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pending__text span { font-size: 13.5px; color: var(--text-2); }
 .note { font-size: 13px; color: var(--text-3); padding: 10px 6px 0; line-height: 1.45; }
 .muted { color: var(--text-2); }
 .center { text-align: center; }

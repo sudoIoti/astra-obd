@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  FileCheck, Bell, Bluetooth, Car, Database, Moon, CalendarPlus, Info, Plus, Download, Upload, Trash2, Check, CarFront, Sparkles,
+  FileCheck, Bell, BellRing, Bluetooth, Car, Database, Moon, CalendarPlus, Info, Plus, Download, Upload, Trash2, Check, CarFront, Sparkles,
 } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useApp, useData } from '../state';
@@ -24,6 +24,7 @@ export function More() {
   const lastDiag = [...data.diags].sort((a, b) => b.date.localeCompare(a.date))[0];
   const lastBackup = useLiveQuery(() => getSetting<string | null>('lastBackup', null), []);
   const nVehicles = useLiveQuery(() => db.vehicles.count(), []) ?? 1;
+  const pushOn = useLiveQuery(() => getSetting('pushEnabled', false), []);
 
   return (
     <Page title="Mais">
@@ -33,6 +34,7 @@ export function More() {
             value={pendingDocs ? <StatusPill status="soon" label={`${pendingDocs} pendente${pendingDocs > 1 ? 's' : ''}`} /> : undefined} onClick={() => push('docs')} />
           <Row icon={<Bell size={19} />} iconColor="#f5c542" title="Lembretes" subtitle="Por data ou quilometragem"
             value={openRem ? <StatusPill status="soon" label={String(openRem)} /> : undefined} onClick={() => push('reminders')} />
+          <Row icon={<BellRing size={19} />} iconColor="#ff8a3d" title="Notificações e automação" subtitle={pushOn ? 'Ligadas' : 'Avisos no celular e abastecimento automático'} onClick={() => push('notify')} />
           <Row icon={<Bluetooth size={19} />} iconColor="#5b8cff" title="Diagnóstico OBD2" subtitle={lastDiag ? `Último: ${relative(lastDiag.date.slice(0, 10))}` : 'Scanner Bluetooth ELM327'} onClick={() => push('obd')} />
         </List>
       </Section>

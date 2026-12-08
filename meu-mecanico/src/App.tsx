@@ -7,6 +7,9 @@ import { FuelScreen } from './screens/Fuel';
 import { Expenses } from './screens/Expenses';
 import { More, Docs, Reminders, VehicleScreen, Vehicles, Backup, About } from './screens/More';
 import { ObdScreen } from './screens/Obd';
+import { Notify } from './screens/Notify';
+import { OdometerForm } from './forms/forms';
+import { pullInbox, syncSchedule } from './push';
 import { Welcome } from './screens/Welcome';
 import { Button, cx } from './ui/kit';
 import { alerts } from './logic';
@@ -26,7 +29,7 @@ export default function App() {
 
 const SCREENS: Record<string, () => ReactNode> = {
   docs: () => <Docs />, reminders: () => <Reminders />, vehicle: () => <VehicleScreen />, vehicles: () => <Vehicles />,
-  backup: () => <Backup />, about: () => <About />, obd: () => <ObdScreen />,
+  backup: () => <Backup />, about: () => <About />, obd: () => <ObdScreen />, notify: () => <Notify />,
 };
 
 const TABS: { key: Tab; label: string; icon: ReactNode }[] = [
@@ -38,13 +41,38 @@ const TABS: { key: Tab; label: string; icon: ReactNode }[] = [
 ];
 
 function Shell() {
-  const { data, tab, setTab, stack, sheet, closeSheet, toastText, confirmState, push } = useApp();
+  const { data, tab, setTab, stack, sheet, closeSheet, toastText, confirmState, push, openSheet, toast } = useApp();
 
   // Atalho: endereço terminando em #obd abre direto o diagnóstico (útil no Bluefy).
   useEffect(() => {
     if (location.hash === '#obd') { history.replaceState(null, '', location.pathname); push('obd'); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Abrir a partir de uma notificação (?km=1 / ?inbox=1) e buscar abastecimentos do Atalho.
+  useEffect(() => {
+    const handle = (href: string) => {
+      const u = new URL(href, location.origin);
+      if (u.searchParams.has('km')) openSheet(() => <OdometerForm />);
+      if (u.search) history.replaceState(history.state, '', u.pathname);
+    };
+    const refresh = () => pullInbox().then((n) => { if (n) { setTab('home'); toast(n > 1 ? `${n} abastecimentos para completar` : 'Abastecimento recebido do Atalho'); } }).catch(() => {});
+    handle(location.href);
+    refresh();
+    const onVis = () => { if (document.visibilityState === 'visible') refresh(); };
+    const onMsg = (e: MessageEvent) => { if (e.data?.type === 'open-url') { handle(e.data.url); refresh(); } };
+    document.addEventListener('visibilitychange', onVis);
+    navigator.serviceWorker?.addEventListener('message', onMsg);
+    return () => { document.removeEventListener('visibilitychange', onVis); navigator.serviceWorker?.removeEventListener('message', onMsg); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Mantém a agenda de notificações do servidor em dia quando os dados mudam.
+  useEffect(() => {
+    if (!data) return;
+    const t = setTimeout(() => { syncSchedule().catch(() => {}); }, 3000);
+    return () => clearTimeout(t);
+  }, [data]);
 
   // Selo no ícone do app com o número de pendências (quando o sistema permite).
   useEffect(() => {
