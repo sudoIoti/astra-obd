@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Astra OBD</title>
+<link rel="icon" href="data:,">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">Astra OBD</div>
+  <div id="status" class="status off">Desconectado</div>
+</header>
+
+<section id="connect" class="card">
+  <p>Ligue o adaptador ELM327 BLE na tomada OBD (embaixo do volante) e <b>ligue a ignição</b>.</p>
+  <button id="btnConnect" class="primary">Conectar via Bluetooth</button>
+  <button id="btnDemo">Testar sem o carro (demonstração)</button>
+  <p id="connectMsg" class="muted"></p>
+</section>
+
+<nav id="tabs" hidden>
+  <button data-tab="dash" class="active">Painel</button>
+  <button data-tab="diag">Diagnóstico</button>
+  <button data-tab="term">Terminal</button>
+</nav>
+
+<main>
+  <section id="tab-dash" hidden>
+    <div class="gauges">
+      <div class="gauge" id="g-rpm"></div>
+      <div class="gauge" id="g-speed"></div>
+    </div>
+    <div id="tiles" class="tiles"></div>
+    <div id="liveAlerts"></div>
+  </section>
+
+  <section id="tab-diag" hidden>
+    <div class="row">
+      <button id="btnRead" class="primary">Ler códigos de erro</button>
+      <button id="btnClear" class="danger">Apagar códigos</button>
+    </div>
+    <div id="dtcList"></div>
+    <h3>Recomendações</h3>
+    <div id="insights"><p class="muted">Leia os códigos e deixe o painel rodando um pouco para eu analisar os sensores.</p></div>
+  </section>
+
+  <section id="tab-term" hidden>
+    <form id="termForm" class="row">
+      <input id="termInput" placeholder="ex: 010C, ATRV, 03" autocapitalize="characters" autocomplete="off">
+      <button class="primary">Enviar</button>
+    </form>
+    <pre id="log"></pre>
+  </section>
+</main>
+
+<footer id="footer" hidden>
+  <span id="proto"></span>
+  <button id="btnDisconnect">Desconectar</button>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
