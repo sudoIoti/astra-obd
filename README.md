@@ -21,5 +21,5 @@ Também funciona no Chrome/Edge do Android, Windows e Mac.
 - O adaptador não aparece na lista: ele pode ser Bluetooth clássico, que o iPhone não suporta.
 
 ## Desenvolvimento
-Arquivos estáticos em `web/` (sem build). Testes da lógica: `node --test test/core.test.mjs`.
+Arquivos estáticos em `docs/` (publicados pelo GitHub Pages) (sem build). Testes da lógica: `node --test test/core.test.mjs`.
 Hospedagem precisa de **https** (exigência do Web Bluetooth): GitHub Pages, Netlify, Cloudflare Pages etc.

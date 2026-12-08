@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import * as c from '../web/obd-core.js';
+import * as c from '../docs/obd-core.js';
 
 test('clean', () => {
   assert.deepEqual(c.cleanResponse('010C\r410C1AF8\r\r>', '010C'), ['410C1AF8']);
@@ -55,7 +55,7 @@ test('elm client with fake transport', async () => {
   assert.deepEqual(await e.readDTCs(), { stored: ['P0133','P0300'], pending: [] });
   assert.equal(await e.clearDTCs(), true);
 });
-import { analyze } from '../web/insights.js';
+import { analyze } from '../docs/insights.js';
 test('insights', () => {
   const r = analyze({ 0x0c: 800, 0x0d: 0, 0x05: 112, 0x06: 10, 0x07: 12, battery: 12.4 }, { stored: ['P0301'], pending: [] });
   const titles = r.map((x) => x.level + ':' + x.title);
