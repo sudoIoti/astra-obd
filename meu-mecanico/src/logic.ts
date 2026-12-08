@@ -322,3 +322,63 @@ export function humanDays(d: number): string {
 
 function cap(s: string) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function fmtInt(n: number) { return Math.round(n).toLocaleString('pt-BR'); }
+
+/* ---------------- Notificações agendadas ---------------- */
+
+export interface NotifItem { at: string; title: string; body: string; tag: string; url?: string }
+
+function addDays(s: string, n: number) {
+  const d = parseDate(s);
+  d.setDate(d.getDate() + n);
+  return toISODate(d);
+}
+
+/**
+ * Lista de avisos para os próximos meses (o servidor só envia os do dia).
+ * Manutenção: 7 dias antes da data prevista e no dia; atrasados: hoje e nas 3 semanas seguintes.
+ * Documentos: 7 dias antes, na véspera e no dia. Lembretes: véspera e no dia.
+ */
+export function buildNotifications(d: VehicleData, nowISO = today(), horizonDays = 120): NotifItem[] {
+  const out: NotifItem[] = [];
+  const car = d.vehicle.nickname || d.vehicle.model;
+  const end = addDays(nowISO, horizonDays);
+  const push = (at: string, title: string, body: string, tag: string, url = '/') => {
+    if (at >= nowISO && at <= end) out.push({ at, title, body, tag, url });
+  };
+  for (const p of allPlanStatus(d, nowISO)) {
+    if (p.status === 'unknown') continue;
+    const tag = `plan-${d.vehicle.id}-${p.plan.typeKey}`;
+    if (p.status === 'overdue') {
+      for (let w = 0; w < 4; w++) push(addDays(nowISO, w * 7), `🔧 ${p.short} atrasado (${car})`, describeDue(p), tag);
+      continue;
+    }
+    if (!p.estimatedDate) continue;
+    const km = p.remainingKm != null && p.remainingKm > 0 ? ` (faltam ~${fmtInt(p.remainingKm)} km)` : '';
+    push(addDays(p.estimatedDate, -7), `🔧 ${p.short} chegando (${car})`, `Previsto para daqui a uma semana${km}.`, tag);
+    push(p.estimatedDate, `🔧 Hora de: ${p.short} (${car})`, `${describeDue(p)}. Toque para registrar quando fizer.`, tag);
+  }
+  for (const doc of d.docs) {
+    if (doc.paid) continue;
+    const tag = `doc-${doc.id}`;
+    const val = doc.amount ? ` · R$ ${doc.amount.toFixed(2).replace('.', ',')}` : '';
+    push(addDays(doc.dueDate, -7), `📄 ${doc.title} vence em 7 dias`, `Vencimento ${doc.dueDate.split('-').reverse().join('/')}${val}`, tag);
+    push(addDays(doc.dueDate, -1), `📄 ${doc.title} vence amanhã`, `Não esqueça${val}`, tag);
+    push(doc.dueDate, `📄 ${doc.title} vence hoje`, `Último dia${val}`, tag);
+    if (doc.dueDate < nowISO) push(nowISO, `📄 ${doc.title} está vencido`, `Venceu em ${doc.dueDate.split('-').reverse().join('/')}`, tag);
+  }
+  for (const r of d.reminders) {
+    if (r.done || !r.dueDate) continue;
+    push(addDays(r.dueDate, -1), `🔔 Amanhã: ${r.title}`, r.notes || car, `rem-${r.id}`);
+    push(r.dueDate, `🔔 ${r.title}`, r.notes || car, `rem-${r.id}`);
+  }
+  const seen = new Set<string>();
+  return out
+    .sort((a, b) => a.at.localeCompare(b.at))
+    .filter((i) => { const k = i.tag + i.at; if (seen.has(k)) return false; seen.add(k); return true; });
+}
+
+/** Dias desde a última vez que o km foi informado (qualquer registro com km). */
+export function daysSinceKm(d: VehicleData, nowISO = today()): number {
+  const last = kmPoints(d).filter((p) => p.km > 0).map((p) => p.date).sort().pop();
+  return last ? daysBetween(last, nowISO) : Infinity;
+}

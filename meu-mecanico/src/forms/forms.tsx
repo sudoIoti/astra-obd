@@ -7,6 +7,7 @@ import { Icon } from '../ui/Icon';
 import { SERVICE_TYPES, SERVICE_BY_KEY, EXPENSE_CATEGORIES, DOC_TYPES, DOC_BY_KEY } from '../catalog';
 import { today, currentKm, addMonths } from '../logic';
 import { parseNum, money, dec, km as fmtKm, int } from '../format';
+import { dropPending } from '../push';
 
 const numStr = (n?: number) => (n ? String(n).replace('.', ',') : '');
 
@@ -101,19 +102,19 @@ export function ServiceForm({ record, preset }: { record?: Service; preset?: str
 
 /* ---------------- Abastecimento ---------------- */
 
-export function FuelForm({ record }: { record?: FuelLog }) {
+export function FuelForm({ record, prefill }: { record?: FuelLog; prefill?: { total: number; station: string; date: string; pendingAt: string } }) {
   const data = useData();
   const { closeSheet, toast } = useApp();
   const last = [...data.fuel].sort((a, b) => b.date.localeCompare(a.date) || b.km - a.km)[0];
   const flex = data.vehicle.fuel === 'flex';
   const [fuel, setFuel] = useState<FuelKind>(record?.fuel ?? last?.fuel ?? (data.vehicle.fuel === 'flex' ? 'etanol' : (data.vehicle.fuel as FuelKind)));
-  const [date, setDate] = useState(record?.date ?? today());
+  const [date, setDate] = useState(record?.date ?? prefill?.date ?? today());
   const [km, setKm] = useState(record ? String(record.km) : '');
   const [price, setPrice] = useState(numStr(record?.pricePerL) || numStr(data.fuel.filter((f) => f.fuel === fuel).sort((a, b) => b.date.localeCompare(a.date))[0]?.pricePerL));
   const [liters, setLiters] = useState(numStr(record?.liters));
-  const [total, setTotal] = useState(numStr(record?.total));
+  const [total, setTotal] = useState(numStr(record?.total ?? prefill?.total));
   const [full, setFull] = useState(record?.full ?? true);
-  const [station, setStation] = useState(record?.station ?? last?.station ?? '');
+  const [station, setStation] = useState(record?.station ?? prefill?.station ?? last?.station ?? '');
   const onDelete = useDelete('fuel', record?.id, 'este abastecimento');
 
   const p = parseNum(price), l = parseNum(liters), t = parseNum(total);
@@ -129,6 +130,7 @@ export function FuelForm({ record }: { record?: FuelLog }) {
       const rec: FuelLog = { vehicleId: data.vehicle.id!, date, km: parseNum(km), liters: finalL, pricePerL: finalP, total: finalT, fuel, full, station: station.trim() };
       if (record?.id) await db.fuel.update(record.id, rec as never);
       else await db.fuel.add(rec);
+      if (prefill) await dropPending(prefill.pendingAt);
       closeSheet();
       toast(record ? 'Abastecimento atualizado' : 'Abastecimento registrado');
     }}>

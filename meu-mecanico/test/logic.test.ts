@@ -78,3 +78,22 @@ describe('utilidades', () => {
     expect(decodeDiag('texto ' + encodeDiag(diag))).toEqual(diag);
   });
 });
+
+import { buildNotifications } from '../src/logic';
+describe('avisos agendados', () => {
+  it('avisa 7 dias antes, no dia, e documentos vencendo', () => {
+    const plan = { id: 1, vehicleId: 1, typeKey: 'oleo', everyKm: 0, everyMonths: 6, enabled: true };
+    const d = base({
+      plans: [plan],
+      services: [{ id: 1, vehicleId: 1, date: '2026-01-10', km: 100000, items: ['oleo'], cost: 0, shop: '', notes: '' }],
+      docs: [{ id: 5, vehicleId: 1, type: 'ipva', title: 'IPVA 2027', dueDate: '2026-06-20', amount: 1000, paid: false, repeatYearly: true, notes: '' }],
+    });
+    const items = buildNotifications(d, '2026-06-01');
+    const at = items.map((i) => `${i.at} ${i.tag}`);
+    expect(at).toContain('2026-06-13 doc-5');
+    expect(at).toContain('2026-06-20 doc-5');
+    expect(at).toContain('2026-07-03 plan-1-oleo');
+    expect(at).toContain('2026-07-10 plan-1-oleo');
+    expect(items.every((i) => i.at >= '2026-06-01')).toBe(true);
+  });
+});
